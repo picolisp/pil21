@@ -1,3 +1,7 @@
+26.12.1
+   Cosmetics
+      lib/too.l
+
 26.11.23
    Cons 'total_tokens' into 'agent' return value
       lib/ai.l

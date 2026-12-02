@@ -1,4 +1,4 @@
-# 27oct23 Software Lab. Alexander Burger
+# 01dec26 Software Lab. Alexander Burger
 
 (private) (Prg C Q X Y Cls Name)
 
@@ -29,7 +29,7 @@
                (if (pre? "-" A)
                   (push 'Ign (pack (cdr (chop A))))
                   (let
-                     (Lst (filter bool (split (chop A) '/))
+                     (Lst (delq NIL (split (chop A) '/) T)
                         Src (car Lst)
                         Old (pack Dst "/2/" Src)
                         New (pack Dst "/1/" Src) )
