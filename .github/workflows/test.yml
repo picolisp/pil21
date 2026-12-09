@@ -1,0 +1,28 @@
+name: test
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make clang llvm libreadline-dev libffi-dev libssl-dev pkg-config
+          make -C src
+      - name: Build on macOS
+        if: runner.os == 'macOS'
+        run: |
+          brew install llvm readline libffi openssl pkgconf
+          export PATH="$(brew --prefix llvm)/bin:$PATH"
+          touch src/*.ll
+          make -C src -f Makefile.macos CC=clang
+      - name: Test
+        run: ./pil lib/test.l -bye +
