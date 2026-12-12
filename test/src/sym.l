@@ -426,3 +426,33 @@
 ### fold ###
 (test "1a2b3" (fold " 1A 2-b/3"))
 (test "1a2" (fold " 1A 2-B/3" 3))
+
+
+### symbols error ###
+(test "Bad symbol namespace" (catch '("Bad symbol namespace") (symbols '(car))))
+
+
+### sym errors ###
+(test "Bad argument" (catch '("Bad argument") (put 7 'a 1)))
+(test "Symbol expected" (catch '("Symbol expected") (name 7)))
+(test "Protected" (catch '("Protected") (setq NIL 1)))
+
+
+### put (list) ###
+(let L (list 1 2 3)
+   (test 'x (put L 2 'x))
+   (test (1 x 3) L) )
+(let L (list (list 'a 1))
+   (put L 'a 7)
+   (test '((a . 7)) L)
+   (test "Item not found" (catch '("Item not found") (put L 'b 2))) )
+
+
+### chop (external) ###
+(test '("1") (chop '{1}))
+
+
+### sym (namespace) ###
+(symbols (symbols 'tstNsp 'pico))
+(intern "car" 'tstNsp)
+(test "pico~car" (symbols '(tstNsp pico) (sym 'pico~car)))

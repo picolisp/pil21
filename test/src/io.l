@@ -248,3 +248,75 @@
       (test N
          (pipe (apply wr (mapcar format L)) (rd I)) )
       (wait 10) ) )
+
+
+### plio overflow ###
+(test "Size overflow" (catch '("Size overflow") (buf P 4 (plio P 4 (range 1 99)))))
+
+
+### tell sync ###
+(off *Tld)
+(unless (fork)
+   (wait 4000 *Tld)
+   (sync)
+   (tell 0 'setq '*Tld (inc *Tld))
+   (bye) )
+(tell 'setq '*Tld 1)
+(test 2 (wait 4000 *Tld))
+(test "Tell PIPE_BUF" (catch '("Tell PIPE_BUF") (tell 'x (need 10000 1))))
+
+
+### hear ###
+(out (tmp "hear"))
+(let F (open (tmp "hear"))
+   (test F (hear F)) )
+
+
+### key ###
+(test "a"
+   (pipe
+      (call "sh" "-c" "printf a | exec \"$0\" \"$@\"" *CMD "-prin (key 2000)" "-bye")
+      (line T) ) )
+
+
+### pipe error ###
+(test "Pipe error"
+   (pipe
+      (call "bash" "-c" "ulimit -n 4; exec \"$0\" \"$@\"" *CMD
+         "-prin (catch '(\"Pipe error\") (pipe (prin 1) (read)))" "-bye" )
+      (line T) ) )
+
+
+### write error ###
+(when (info "/dev/full")
+   (test "bytes write"
+      (catch '("bytes write") (out "/dev/full" (prin "a") (flush))) ) )
+
+
+### io errors ###
+(test "Atom expected" (catch '("Atom expected") (char (1 2))))
+(test "EOF Overrun" (catch '("EOF Overrun") (any "\"abc")))
+(test "Bad input" (catch '("Bad input") (any "{P1}")))
+(test "Bad FD" (catch '("Bad FD") (poll 999)))
+
+
+### input (errors) ###
+(test "Symbol expected" (catch '("Symbol expected") (input 7 (char))))
+(test "Char expected"
+   (catch '("Char expected")
+      (input "abcdefghijklmnopqrstuvwxyz" (char)) ) )
+
+
+### sym (external) fd eol ###
+(test "{A1}" (sym '{A1}))
+(test T (and (gt0 (in "@lib.l" (fd))) T))
+(test T (in "/dev/null" (eol)))
+
+
+### remark ###
+(test "-> 3 # 3"
+   (in
+      (list "sh" "-c"
+         (pack "echo '(+ 1 2)' | " *CMD " -'de remark (X) (prin \" # \" X)'") )
+      (from "-> ")
+      (pack "-> " (line T)) ) )

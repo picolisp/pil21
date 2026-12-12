@@ -491,3 +491,55 @@
 
 ### kill ###
 (test T (kill *Pid 0))
+
+
+### ! !! e ###
+(test 3 (! + 1 2))
+(test 3 (!! T + 1 2))
+(test "No Break" (catch '("No Break") (e)))
+
+
+### exec error ###
+(test '("/nonexistent/cmd: Can't exec")
+   (pipe
+      (call "sh" "-c" "exec \"$0\" \"$@\" 2>&1" *CMD "-exec \"/nonexistent/cmd\"")
+      (make (while (line T) (link @))) ) )
+
+
+### ipid opid ###
+(test T (and (num? (in '("echo" "a") (ipid))) T))
+(test T (and (num? (out '("cat") (opid))) T))
+
+
+### detach ###
+(test NIL (detach))
+(unless (fork) (detach) (bye))
+
+
+### fork error ###
+(test "Can't fork"
+   (pipe
+      (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\"" *CMD "-prin (catch '(\"Can't fork\") (fork))" "-bye")
+      (line T) ) )
+
+
+### co errors ###
+(test "Tag expected" (catch '("Tag expected") (co NIL 1)))
+(test "Reentrant coroutine" (catch '("Reentrant coroutine") (co T 1)))
+(test "Coroutine not found"
+   (co 'tstCoErr
+      (catch '("Coroutine not found") (yield 1 'tstNoCo)) ) )
+
+
+### this ###
+(test 7 (let This NIL (this 7)))
+
+
+### de (redefined) ###
+(de tstRedef () 1)
+(de tstRedef () 2)
+(test 2 (tstRedef))
+
+
+### $ (trace) ###
+(test 3 (let (A 1 B 2) ($ tstTrace (A B) (+ A B))))

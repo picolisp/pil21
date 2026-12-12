@@ -645,3 +645,33 @@
    (sort '(a 3 1 (1 2 3) d b 4 T NIL (a b c) (x y z) c 2)) )
 (test '(T (x y z) (a b c) (1 2 3) d c b a 4 3 2 1 NIL)
    (sort '(a 3 1 (1 2 3) d b 4 T NIL (a b c) (x y z) c 2) >) )
+
+
+### c[ad]r 4 levels ###
+(let S '((((a . b) . (c . d)) . ((e . f) . (g . h))) . (((i . j) . (k . l)) . ((m . n) . (o . p))))
+   (test 'a (caaaar S))
+   (test 'i (caaadr S))
+   (test 'e (caadar S))
+   (test 'm (caaddr S))
+   (test 'c (cadaar S))
+   (test 'g (caddar S))
+   (test 'b (cdaaar S))
+   (test 'j (cdaadr S))
+   (test 'f (cdadar S))
+   (test 'n (cdaddr S))
+   (test 'd (cddaar S))
+   (test 'l (cddadr S))
+   (test 'h (cdddar S)) )
+
+
+### subr errors ###
+(test "Small number expected" (catch '("Small number expected") (nth (1 2 3) 'a)))
+(test "Cons pair expected" (catch '("Cons pair expected") (con 7 1)))
+(test "List expected" (catch '("List expected") (cdr 7)))
+(test "Variable expected" (catch '("Variable expected") (car 7)))
+(test "Not making" (catch '("Not making") (link 1)))
+
+
+### prove (traced) ###
+(test '((@X . 3))
+   (out "/dev/null" (prove (goal '((equal 3 @X))) '(equal))) )

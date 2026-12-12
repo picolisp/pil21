@@ -71,3 +71,43 @@
 (test NIL (dbck))
 
 (rollback)
+
+
+### pool journal log ###
+(test T (pool (tmp "tdb") (2) (tmp "tjnl") (tmp "tlog")))
+(let X (new T)
+   (put X 'a 1)
+   (commit)
+   (test X (seq *DB))
+   (test NIL (lock))
+   (test NIL (lock X))
+   (test 1 (pool2 (tmp "tdb") (get X 'a)))
+   (zap X)
+   (commit)
+   (test X (cadr (free 1))) )
+(test T (journal (tmp "tjnl")))
+(let F (open (tmp "tdb@"))
+   (test 2 (cdr (blk F 0)))
+   (test '(NIL) (blk F 1 2))
+   (close F) )
+
+
+### db errors ###
+(test "Bad DB file" (catch '("Bad DB file") (new 9)))
+(test "External symbol expected" (catch '("External symbol expected") (id 'a)))
+(out (tmp "tjnl2") (wr 64))
+(test "Bad Journal" (catch '("Bad Journal") (journal (tmp "tjnl2"))))
+
+
+### log restore ###
+(out (tmp "tlog2") (wr 1 2 3))
+(test T (pool (tmp "tdb") (2) NIL (tmp "tlog2")))
+(let B (in (tmp "tdb@") (make (do 512 (link (rd 1)))))
+   (out (tmp "tlog3")
+      (wr 0 0 64 0 0 0 0 0)
+      (apply wr (tail 256 B))
+      (wr 255 255) ) )
+(test T (pool (tmp "tdb") (2) NIL (tmp "tlog3")))
+(out (tmp "tdb2") (wr 0))
+(test "DB read" (catch '("DB read") (pool (tmp "tdb2"))))
+(pool)

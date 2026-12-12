@@ -207,3 +207,99 @@
 (test 40643 (time 11 17 23))
 (test 40643 (time (11 17 23)))
 (test NIL (time NIL))
+
+
+### heap rt prompt raw errno ###
+(test T (and (num? (heap)) T))
+(test T (and (num? (heap T)) T))
+(test 3 (rt 0 (+ 1 2)))
+(test 3 (prompt "> " (+ 1 2)))
+(test NIL (raw))
+(test T (raw T))
+(test NIL (raw NIL))
+(test T (and (num? (errno)) T))
+
+
+### history ctty ###
+(test '("abc" "def") (history '("abc" "def")))
+(test '("abc" "def") (history))
+(test 0 (ctty 0))
+
+
+### native struct ###
+(test 2000 (%@ "sqrtf" -1000 (4000 . -1000)))
+(test "ä" (buf P 2 (byte P 195) (byte (inc P) 164) (struct P 'C)))
+(test "Bad result spec" (catch '("Bad result spec") (buf P 8 (struct P 'X))))
+
+
+### Stack overflow ###
+(test "Stack overflow"
+   (pipe
+      (call *CMD "-de f () (f)" "-prin (catch '(\"Stack overflow\") (f))" "-bye")
+      (line T) ) )
+
+
+### SIGINT ###
+(test NIL
+   (pipe
+      (call *CMD "-kill *Pid 2" "-wait 200" "-prin 'ok" "-bye")
+      (line T) ) )
+(test "ok"
+   (in
+      (list "sh" "-c"
+         (pack "printf '(kill *Pid 2)\\n(wait 200)\\n(prinl (quote ok))\\n' | " *CMD) )
+      (from "ok") ) )
+
+
+### No memory ###
+(when (= *OS "Linux")
+   (test "Give up: No memory"
+      (pipe
+         (call "bash" "-c" "ulimit -v 300000; exec \"$0\" \"$@\" 2>&1" *CMD
+            "-let L NIL (loop (push 'L (need 100000)))" )
+         (line T) ) ) )
+
+
+### ctty pty ###
+(alarm 30 (quit "pty timeout"))
+(test 3
+   (pipe
+      (call "sh" "-c" "(printf '(+ 1 2)\\t\\n(bye)\\n'; sleep 2) | exec \"$0\" \"$@\" 2>&1" *CMD "-ctty")
+      (from "-> ")
+      (read) ) )
+(alarm 0)
+
+
+### stack ###
+(test T (and (num? (fin (stack))) T))
+(let L (co 'tstStack (yield (stack)))
+   (test 'tstStack (caar L))
+   (test T (and (num? (cdar L)) T))
+   (test (fin (stack)) (fin L)) )
+(co 'tstStack)
+
+
+### version ###
+(test 3 (length (version T)))
+(test "Inadequate PicoLisp version"
+   (catch '("Inadequate PicoLisp version") (version (999 1 1))) )
+
+
+### lisp ###
+(let P (native "@" "malloc" 'P 3)
+   (for N 24
+      (byte P 3)
+      (byte (inc P) 1)
+      (byte (+ P 2) 2)
+      (native "@" "qsort" NIL P 3 1
+         (lisp (intern (pack "tstCb" N)) '((A B) (- (byte A) (byte B)))) )
+      (test (1 2 3) (list (byte P) (byte (inc P)) (byte (+ P 2)))) )
+   (native "@" "free" NIL P) )
+(for N 24
+   (lisp (intern (pack "tstCb" N))) )
+
+
+### gc ###
+(test 4 (gc 4))
+(test 0 (gc 0))
+(test 300000 (length (need 300000)))
