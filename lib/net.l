@@ -76,7 +76,7 @@
                      '(NIL (4 . I) (`sockaddr_in6 . 4)) ) )
                (let Sd2 @
                   (%@ "fcntlSetFl" 'I Sd Flg)
-                  ~(as (member *OS '("OpenBSD" "FreeBSD"))
+                  ~(as (member *OS '("OpenBSD" "FreeBSD" "Darwin"))
                      (%@ "fcntlSetFl" 'I Sd2 0) )
                   (buf Str INET6_ADDRSTRLEN
                      (setq *Adr
