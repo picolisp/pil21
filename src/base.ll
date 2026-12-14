@@ -1561,7 +1561,7 @@ declare void @llvm.donothing() nounwind readnone
 @$Version = global [3 x i64] [
   i64 418,
   i64 194,
-  i64 18
+  i64 226
 ], align 8
 @$TBuf = global [2 x i8] [
   i8 5,
@@ -7922,9 +7922,7 @@ $58:
   %387 = phi i64 [%344, %$59] ; # P
   %388 = phi i64 [%351, %$59] ; # ->
   br label %$43
-$66:
 ; # (: 1 (when (val $DBs) (set $DB $Db1)) (when (& (val $Db1) 1) (set...
-  br label %$-1
 $-1:
 ; # (when (val $DBs) (set $DB $Db1))
 ; # (val $DBs)
@@ -8338,12 +8336,10 @@ $91:
   %610 = phi i64 [%565, %$92] ; # P
   %611 = phi i64 [%572, %$92] ; # ->
   br label %$71
-$99:
 ; # (: 5 (set $Extern P))
-  br label %$-5
 $-5:
-  %612 = phi i64 [%581, %$94], [%609, %$99] ; # Tos
-  %613 = phi i64 [%582, %$94], [%610, %$99] ; # P
+  %612 = phi i64 [%581, %$94] ; # Tos
+  %613 = phi i64 [%582, %$94] ; # P
 ; # (set $Extern P)
   store i64 %613, i64* @$Extern
 ; # (let (Avail 0 Heap (val $Heaps) Cnt (val $GcCount)) (ifn Cnt (let...
@@ -72433,11 +72429,9 @@ $18:
   %141 = phi i64 [%89, %$19] ; # P
   %142 = phi i64 [%97, %$19] ; # ->
   br label %$7
-$26:
 ; # (: 1 (when (pair (val $Zap)) (set @ $Nil)))
-  br label %$-1
 $-1:
-  %143 = phi i64 [%106, %$21], [%139, %$26] ; # Exe
+  %143 = phi i64 [%106, %$21] ; # Exe
 ; # (when (pair (val $Zap)) (set @ $Nil))
 ; # (val $Zap)
   %144 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 536) to i64) to i64*
@@ -77419,14 +77413,12 @@ $32:
   %322 = phi i64 [%242, %$33] ; # P
   %323 = phi i64 [%254, %$33] ; # ->
   br label %$14
-$40:
 ; # (: 1 (let (P (val $DbFiles) C (val $DBs)) (loop (when ((dbFile P)...
-  br label %$-1
 $-1:
-  %324 = phi i64 [%269, %$35], [%317, %$40] ; # Exe
-  %325 = phi i64 [%270, %$35], [%318, %$40] ; # Args
-  %326 = phi i64 [%271, %$35], [%319, %$40] ; # Rpc
-  %327 = phi i1 [%272, %$35], [%320, %$40] ; # Notify
+  %324 = phi i64 [%269, %$35] ; # Exe
+  %325 = phi i64 [%270, %$35] ; # Args
+  %326 = phi i64 [%271, %$35] ; # Rpc
+  %327 = phi i1 [%272, %$35] ; # Notify
 ; # (let (P (val $DbFiles) C (val $DBs)) (loop (when ((dbFile P) flu)...
 ; # (val $DbFiles)
   %328 = load i8*, i8** @$DbFiles
@@ -78563,14 +78555,12 @@ $103:
   %1085 = phi i64 [%1005, %$104] ; # P
   %1086 = phi i64 [%1017, %$104] ; # ->
   br label %$63
-$111:
 ; # (: 2 (when Notify (tellEnd -1) (set $TellBuf (val $BufX) $Ptr (va...
-  br label %$-2
 $-2:
-  %1087 = phi i64 [%1032, %$106], [%1080, %$111] ; # Exe
-  %1088 = phi i64 [%1033, %$106], [%1081, %$111] ; # Args
-  %1089 = phi i64 [%1034, %$106], [%1082, %$111] ; # Rpc
-  %1090 = phi i1 [%1035, %$106], [%1083, %$111] ; # Notify
+  %1087 = phi i64 [%1032, %$106] ; # Exe
+  %1088 = phi i64 [%1033, %$106] ; # Args
+  %1089 = phi i64 [%1034, %$106] ; # Rpc
+  %1090 = phi i1 [%1035, %$106] ; # Notify
 ; # (when Notify (tellEnd -1) (set $TellBuf (val $BufX) $Ptr (val $Pt...
   br i1 %1090, label %$112, label %$113
 $112:
@@ -101505,16 +101495,14 @@ $56:
   %382 = phi i64 [%271, %$57] ; # Tos
   %383 = phi i64 [%271, %$57] ; # ->
   br label %$42
-$72:
 ; # (: 1 (setDestruct Z (eval (car Y))))
-  br label %$-1
 $-1:
-  %384 = phi i64 [%329, %$67], [%376, %$72] ; # Exe
-  %385 = phi i64 [%330, %$67], [%377, %$72] ; # X
-  %386 = phi i64 [%331, %$67], [%378, %$72] ; # Y
-  %387 = phi i64 [%332, %$67], [%379, %$72] ; # P
-  %388 = phi i64 [%333, %$67], [%380, %$72] ; # Q
-  %389 = phi i64 [%334, %$67], [%381, %$72] ; # Z
+  %384 = phi i64 [%329, %$67] ; # Exe
+  %385 = phi i64 [%330, %$67] ; # X
+  %386 = phi i64 [%331, %$67] ; # Y
+  %387 = phi i64 [%332, %$67] ; # P
+  %388 = phi i64 [%333, %$67] ; # Q
+  %389 = phi i64 [%334, %$67] ; # Z
 ; # (car Y)
   %390 = inttoptr i64 %386 to i64*
   %391 = load i64, i64* %390

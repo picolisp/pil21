@@ -1,4 +1,4 @@
-# 05oct25 Software Lab. Alexander Burger
+# 14dec26 Software Lab. Alexander Burger
 
 ### PicoLisp LLVM frontend ###
 (zap 'llvm) (symbols 'llvm 'pico)
@@ -1523,7 +1523,8 @@ End Safe *Safe)
                         (== 'llvm~goto (car (pair X)))
                         (not (memq (- (cadr X)) (made))) ) )
                   Prg )
-               (label (+lbl)) ) ) ) )
+               (+lbl)
+               (off *Curr) ) ) ) )
    (llvm~loop) )
 
 (asm ()
@@ -1548,7 +1549,7 @@ End Safe *Safe)
 
 (asm ()
    ((Lbl . Prg)
-      (br (- Lbl))
+      (and *Curr (br (- Lbl)))
       (label (- Lbl))
       (run Prg) )
    (llvm~:) )

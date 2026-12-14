@@ -1,3 +1,8 @@
+26.12.14
+   Use direct target label specifications in 'loop'
+   (https://github.com/simplex-chat/picolisp/pull/10/changes)
+      src/lib/llvm.l
+
 26.12.1
    Cosmetics
       lib/too.l
