@@ -1,4 +1,7 @@
 26.12.14
+   Bug in 'all' for (undocumented) '(NIL . flg) call
+   Bug in 'symbols' for 'T' as first argument if called in top level REPL
+      src/sym.l
    Match also atomic CDRs in 'mmeq', consistent with 'member' and 'memq'
       src/subr.l
    Restore stderr when stopping coroutines
