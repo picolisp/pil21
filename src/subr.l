@@ -1,4 +1,4 @@
-# 04may26 Software Lab. Alexander Burger
+# 14dec26 Software Lab. Alexander Burger
 
 (symbols '(llvm))
 
@@ -913,7 +913,8 @@
                   (ret V) )
                (when (== Z (shift V))  # Hit head
                   (ret $Nil) ) )
-            (? (== U V) V) ) )
+            (when (== Y V)
+               (ret V) ) ) )
       $Nil ) )
 
 # (sect 'lst 'lst) -> lst

@@ -121489,10 +121489,10 @@ $7:
 ; # (while (pair Y) (let (U (++ Y) V Z) (while (pair V) (when (== U (...
   br label %$12
 $12:
-  %44 = phi i64 [%0, %$7], [%124, %$22] ; # Exe
-  %45 = phi i64 [%6, %$7], [%125, %$22] ; # X
-  %46 = phi i64 [%20, %$7], [%126, %$22] ; # Y
-  %47 = phi i64 [%43, %$7], [%127, %$22] ; # Z
+  %44 = phi i64 [%0, %$7], [%128, %$23] ; # Exe
+  %45 = phi i64 [%6, %$7], [%129, %$23] ; # X
+  %46 = phi i64 [%20, %$7], [%130, %$23] ; # Y
+  %47 = phi i64 [%43, %$7], [%131, %$23] ; # Z
 ; # (pair Y)
   %48 = and i64 %46, 15
   %49 = icmp eq i64 %48, 0
@@ -121595,37 +121595,44 @@ $17:
   %114 = phi i64 [%61, %$15] ; # Z
   %115 = phi i64 [%62, %$15] ; # U
   %116 = phi i64 [%63, %$15] ; # V
-; # (? (== U V) V)
-; # (== U V)
-  %117 = icmp eq i64 %115, %116
-  br i1 %117, label %$23, label %$22
-$23:
+; # (when (== Y V) (ret V))
+; # (== Y V)
+  %117 = icmp eq i64 %113, %116
+  br i1 %117, label %$22, label %$23
+$22:
   %118 = phi i64 [%111, %$17] ; # Exe
   %119 = phi i64 [%112, %$17] ; # X
   %120 = phi i64 [%113, %$17] ; # Y
   %121 = phi i64 [%114, %$17] ; # Z
   %122 = phi i64 [%115, %$17] ; # U
   %123 = phi i64 [%116, %$17] ; # V
-  br label %$14
-$22:
-  %124 = phi i64 [%111, %$17] ; # Exe
-  %125 = phi i64 [%112, %$17] ; # X
-  %126 = phi i64 [%113, %$17] ; # Y
-  %127 = phi i64 [%114, %$17] ; # Z
-  %128 = phi i64 [%115, %$17] ; # U
-  %129 = phi i64 [%116, %$17] ; # V
+; # (ret V)
+; # (drop *Safe)
+  %124 = inttoptr i64 %24 to i64*
+  %125 = getelementptr i64, i64* %124, i32 1
+  %126 = load i64, i64* %125
+  %127 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %126, i64* %127
+  ret i64 %123
+$23:
+  %128 = phi i64 [%111, %$17] ; # Exe
+  %129 = phi i64 [%112, %$17] ; # X
+  %130 = phi i64 [%113, %$17] ; # Y
+  %131 = phi i64 [%114, %$17] ; # Z
+  %132 = phi i64 [%115, %$17] ; # U
+  %133 = phi i64 [%116, %$17] ; # V
   br label %$12
 $14:
-  %130 = phi i64 [%44, %$12], [%118, %$23] ; # Exe
-  %131 = phi i64 [%45, %$12], [%119, %$23] ; # X
-  %132 = phi i64 [%46, %$12], [%120, %$23] ; # Y
-  %133 = phi i64 [%47, %$12], [%121, %$23] ; # Z
+  %134 = phi i64 [%44, %$12] ; # Exe
+  %135 = phi i64 [%45, %$12] ; # X
+  %136 = phi i64 [%46, %$12] ; # Y
+  %137 = phi i64 [%47, %$12] ; # Z
 ; # (drop *Safe)
-  %134 = inttoptr i64 %24 to i64*
-  %135 = getelementptr i64, i64* %134, i32 1
-  %136 = load i64, i64* %135
-  %137 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
-  store i64 %136, i64* %137
+  %138 = inttoptr i64 %24 to i64*
+  %139 = getelementptr i64, i64* %138, i32 1
+  %140 = load i64, i64* %139
+  %141 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 0) to i64) to i64*
+  store i64 %140, i64* %141
   ret i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64)
 }
 

@@ -1,4 +1,6 @@
 26.12.14
+   Match also atomic CDRs in 'mmeq', consistent with 'member' and 'memq'
+      src/subr.l
    Restore stderr when stopping coroutines
       src/flow.l
    Bug in 'dec' if current value is 'NIL'
