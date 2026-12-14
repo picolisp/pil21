@@ -1,4 +1,4 @@
-# 27jul25 Software Lab. Alexander Burger
+# 14dec26 Software Lab. Alexander Burger
 
 ### format ###
 (scl 0)
@@ -27,6 +27,8 @@
 (test 7 (- -7))
 (test 6 (- 7 2 -1))
 (test NIL (- NIL 7))
+(test 18446744073709551615 (- 18446744073709551616 1))
+(test -18446744073709551615 (- 1 18446744073709551616))
 
 
 ### inc ###
@@ -57,6 +59,9 @@
    (test 6 N)
    (test 3 (dec 'N 3))
    (test 3 N) )
+(let N NIL
+   (test -3 (dec 'N 3))
+   (test -3 N) )
 
 
 ### * ###
@@ -76,6 +81,7 @@
 (test 4 (/ 12 3))
 (test -5 (/ 60 -3 2 2))
 (test NIL (/ 10 NIL))
+(test 142857142857142857142857142857 (/ 1000000000000000000000000000000 7))
 
 
 ### % ###
@@ -85,6 +91,7 @@
 (test 5 (% 15 10))
 (test 1 (% 15 10 2))
 (test NIL (% NIL 7))
+(test 1 (% 1000000000000000000000000000000 7))
 
 
 ### >> ###
@@ -201,3 +208,10 @@
 (test 870326 (hash 7))
 (test 528545 (hash 1234567))
 (test 987436 (hash (1 "abc" X)))
+
+
+### big errors rev ###
+(test "Number expected" (catch '("Number expected") (+ 1 'a)))
+(test "Div/0" (catch '("Div/0") (/ 1 0)))
+(test 8 (rev 4 1))
+(test 2147483648 (rev 32 1))

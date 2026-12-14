@@ -1,4 +1,4 @@
-# 09feb25 Software Lab. Alexander Burger
+# 14dec26 Software Lab. Alexander Burger
 
 ### quote ###
 (test (1 2 3) (quote 1 2 3))
@@ -476,6 +476,14 @@
                   (yield (link 1))
                   (yield (link 2))
                   (yield (link 3)) ) ) ) ) ) )
+(out (tmp "coErr.l")
+   (prinl "(co 'tstCoErr (err \"/dev/null\" (yield 1)))")
+   (prinl "(co 'tstCoErr)")
+   (prinl "(out 2 (prinl \"restored\"))")
+   (prinl "(bye)") )
+(test "restored"
+   (in (list "sh" "-c" (pack *CMD " " (tmp "coErr.l") " 2>&1"))
+      (line T) ) )
 
 
 ### exec ###
@@ -491,3 +499,61 @@
 
 ### kill ###
 (test T (kill *Pid 0))
+
+
+### e ###
+(test "No Break" (catch '("No Break") (e)))
+
+
+### exec error ###
+(test '("/nonexistent/cmd: Can't exec")
+   (pipe
+      (call "sh" "-c" "exec \"$0\" \"$@\" 2>&1" *CMD "-exec \"/nonexistent/cmd\"")
+      (make (while (line T) (link @))) ) )
+
+
+### ipid opid ###
+(test T (and (num? (in '("echo" "a") (ipid))) T))
+(test T (and (num? (out '("cat") (opid))) T))
+
+
+### detach ###
+(test NIL (detach))
+(unless (fork) (detach) (bye))
+
+
+### fork error ###
+(test "Can't fork"
+   (pipe
+      (call "bash" "-c" "ulimit -u 1; exec \"$0\" \"$@\"" *CMD "-prin (catch '(\"Can't fork\") (fork))" "-bye")
+      (line T) ) )
+
+
+### co errors ###
+(test "Tag expected" (catch '("Tag expected") (co NIL 1)))
+(test "Reentrant coroutine" (catch '("Reentrant coroutine") (co T 1)))
+(test "Coroutine not found"
+   (co 'tstCoErr
+      (catch '("Coroutine not found") (yield 1 'tstNoCo)) ) )
+
+
+### this ###
+(test 7 (let This NIL (this 7)))
+
+
+### de (redefined) ###
+(de tstRedef () 1)
+(err (tmp "err")
+   (de tstRedef () 2) )
+(test "# tstRedef redefined"
+   (in (tmp "err") (line T)) )
+(test 2 (tstRedef))
+
+
+### $ (trace) ###
+(let (A 1 B 2)
+   (err (tmp "err")
+      (test 3
+         ($ tstTrace (A B) (+ A B)) ) )
+   (test '(" tstTrace : 1 2" " tstTrace = 3")
+      (in (tmp "err") (list (line T) (line T))) ) )

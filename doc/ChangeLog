@@ -1,4 +1,9 @@
 26.12.14
+   Add more test cases
+      test/src/big.l
+      test/src/flow.l
+      test/src/subr.l
+      test/src/sym.l
    Bug in 'all' for (undocumented) '(NIL . flg) call
    Bug in 'symbols' for 'T' as first argument if called in top level REPL
       src/sym.l
