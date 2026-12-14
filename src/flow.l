@@ -1,4 +1,4 @@
-# 09dec25 Software Lab. Alexander Burger
+# 14dec26 Software Lab. Alexander Burger
 
 (symbols '(llvm))
 
@@ -1309,6 +1309,7 @@
                                        (while P
                                           (let Err: (ctFrame P)
                                              (when (ge0 (Err: fd))
+                                                (dup2 @ 2)  # Restore stderr
                                                 (close @) )
                                              (setq P (Err: link)) ) ) )
                                     (let P ((coroutine Crt) (env $OutFrames i8*))  # Close OutFrames

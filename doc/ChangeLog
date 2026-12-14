@@ -1,4 +1,6 @@
 26.12.14
+   Restore stderr when stopping coroutines
+      src/flow.l
    Bug in 'dec' if current value is 'NIL'
       src/big.l
    Use direct target label specifications in 'loop'
