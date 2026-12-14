@@ -1,4 +1,4 @@
-# 27jul26 Software Lab. Alexander Burger
+# 14dec26 Software Lab. Alexander Burger
 
 (symbols '(llvm))
 
@@ -1216,7 +1216,7 @@
                         (needNum Exe D)
                         (set Y
                            (if (nil? N)
-                              (- D)
+                              (neg D)
                               (subs (needNum Exe N) D) ) ) ) ) ) ) ) ) ) )
 
 # (* 'num ..) -> num
