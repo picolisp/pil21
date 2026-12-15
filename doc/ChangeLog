@@ -1,4 +1,6 @@
 26.12.15
+   Tunings in 'rlGetc' and '_Plio'
+      src/io.l
    Tunings in 'compare' and 'natRetFloat'
       src/main.l
    Tunings in 'mulu', 'decs', 'cmpu', '_Rand', 'sub1' and 'subu'
