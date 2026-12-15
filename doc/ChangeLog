@@ -1,3 +1,7 @@
+26.12.15
+   Tunings in 'mulu', 'decs', 'cmpu', '_Rand', 'sub1' and 'subu'
+      src/big.l
+
 26.12.14
    Add more test cases
       test/src/big.l
