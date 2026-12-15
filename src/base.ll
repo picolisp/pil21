@@ -74844,6 +74844,7 @@ $8:
   %60 = phi i64 [%0, %$2] ; # Exe
   %61 = phi i64 [%6, %$2] ; # X
   %62 = phi i64 [%20, %$2] ; # Y
+; # (unless (sym? (val (tail (needSymb Exe Y)))) (extErr Exe Y))
 ; # (needSymb Exe Y)
   %63 = xor i64 %62, 8
   %64 = and i64 %63, 14
@@ -74857,138 +74858,124 @@ $18:
 $19:
   %68 = phi i64 [%62, %$8] ; # X
   %69 = phi i64 [%60, %$8] ; # Exe
-; # (unless (sym? (val (tail (needSymb Exe Y)))) (extErr Exe Y))
-; # (needSymb Exe Y)
-  %70 = xor i64 %62, 8
-  %71 = and i64 %70, 14
-  %72 = icmp eq i64 %71, 0
-  br i1 %72, label %$21, label %$20
+; # (tail (needSymb Exe Y))
+  %70 = add i64 %68, -8
+; # (val (tail (needSymb Exe Y)))
+  %71 = inttoptr i64 %70 to i64*
+  %72 = load i64, i64* %71
+; # (sym? (val (tail (needSymb Exe Y))))
+  %73 = and i64 %72, 8
+  %74 = icmp ne i64 %73, 0
+  br i1 %74, label %$21, label %$20
 $20:
-  %73 = phi i64 [%62, %$19] ; # X
-  %74 = phi i64 [%60, %$19] ; # Exe
-  call void @symErr(i64 %74, i64 %73)
+  %75 = phi i64 [%60, %$19] ; # Exe
+  %76 = phi i64 [%61, %$19] ; # X
+  %77 = phi i64 [%62, %$19] ; # Y
+; # (extErr Exe Y)
+  call void @extErr(i64 %75, i64 %77)
   unreachable
 $21:
-  %75 = phi i64 [%62, %$19] ; # X
-  %76 = phi i64 [%60, %$19] ; # Exe
-; # (tail (needSymb Exe Y))
-  %77 = add i64 %75, -8
-; # (val (tail (needSymb Exe Y)))
-  %78 = inttoptr i64 %77 to i64*
-  %79 = load i64, i64* %78
-; # (sym? (val (tail (needSymb Exe Y))))
-  %80 = and i64 %79, 8
-  %81 = icmp ne i64 %80, 0
-  br i1 %81, label %$23, label %$22
-$22:
-  %82 = phi i64 [%60, %$21] ; # Exe
-  %83 = phi i64 [%61, %$21] ; # X
-  %84 = phi i64 [%62, %$21] ; # Y
-; # (extErr Exe Y)
-  call void @extErr(i64 %82, i64 %84)
-  unreachable
-$23:
-  %85 = phi i64 [%60, %$21] ; # Exe
-  %86 = phi i64 [%61, %$21] ; # X
-  %87 = phi i64 [%62, %$21] ; # Y
+  %78 = phi i64 [%60, %$19] ; # Exe
+  %79 = phi i64 [%61, %$19] ; # X
+  %80 = phi i64 [%62, %$19] ; # Y
 ; # (let (Nm (name (& (val (tail Y)) -9)) Z (cnt (objId Nm))) (if (ni...
 ; # (tail Y)
-  %88 = add i64 %87, -8
+  %81 = add i64 %80, -8
 ; # (val (tail Y))
-  %89 = inttoptr i64 %88 to i64*
-  %90 = load i64, i64* %89
+  %82 = inttoptr i64 %81 to i64*
+  %83 = load i64, i64* %82
 ; # (& (val (tail Y)) -9)
-  %91 = and i64 %90, -9
+  %84 = and i64 %83, -9
 ; # (name (& (val (tail Y)) -9))
-  br label %$24
+  br label %$22
+$22:
+  %85 = phi i64 [%84, %$21], [%91, %$23] ; # Tail
+  %86 = and i64 %85, 6
+  %87 = icmp ne i64 %86, 0
+  br i1 %87, label %$24, label %$23
+$23:
+  %88 = phi i64 [%85, %$22] ; # Tail
+  %89 = inttoptr i64 %88 to i64*
+  %90 = getelementptr i64, i64* %89, i32 1
+  %91 = load i64, i64* %90
+  br label %$22
 $24:
-  %92 = phi i64 [%91, %$23], [%98, %$25] ; # Tail
-  %93 = and i64 %92, 6
-  %94 = icmp ne i64 %93, 0
-  br i1 %94, label %$26, label %$25
-$25:
-  %95 = phi i64 [%92, %$24] ; # Tail
-  %96 = inttoptr i64 %95 to i64*
-  %97 = getelementptr i64, i64* %96, i32 1
-  %98 = load i64, i64* %97
-  br label %$24
-$26:
-  %99 = phi i64 [%92, %$24] ; # Tail
+  %92 = phi i64 [%85, %$22] ; # Tail
 ; # (objId Nm)
-  %100 = call i64 @objId(i64 %99)
+  %93 = call i64 @objId(i64 %92)
 ; # (cnt (objId Nm))
-  %101 = shl i64 %100, 4
-  %102 = or i64 %101, 2
+  %94 = shl i64 %93, 4
+  %95 = or i64 %94, 2
 ; # (if (nil? (eval (car X))) Z (cons (cnt (i64 (inc (objFile Nm)))) ...
 ; # (car X)
-  %103 = inttoptr i64 %86 to i64*
-  %104 = load i64, i64* %103
+  %96 = inttoptr i64 %79 to i64*
+  %97 = load i64, i64* %96
 ; # (eval (car X))
-  %105 = and i64 %104, 6
-  %106 = icmp ne i64 %105, 0
-  br i1 %106, label %$29, label %$28
-$29:
-  %107 = phi i64 [%104, %$26] ; # X
-  br label %$27
-$28:
-  %108 = phi i64 [%104, %$26] ; # X
-  %109 = and i64 %108, 8
-  %110 = icmp ne i64 %109, 0
-  br i1 %110, label %$31, label %$30
-$31:
-  %111 = phi i64 [%108, %$28] ; # X
-  %112 = inttoptr i64 %111 to i64*
-  %113 = load i64, i64* %112
-  br label %$27
-$30:
-  %114 = phi i64 [%108, %$28] ; # X
-  %115 = call i64 @evList(i64 %114)
-  br label %$27
+  %98 = and i64 %97, 6
+  %99 = icmp ne i64 %98, 0
+  br i1 %99, label %$27, label %$26
 $27:
-  %116 = phi i64 [%107, %$29], [%111, %$31], [%114, %$30] ; # X
-  %117 = phi i64 [%107, %$29], [%113, %$31], [%115, %$30] ; # ->
+  %100 = phi i64 [%97, %$24] ; # X
+  br label %$25
+$26:
+  %101 = phi i64 [%97, %$24] ; # X
+  %102 = and i64 %101, 8
+  %103 = icmp ne i64 %102, 0
+  br i1 %103, label %$29, label %$28
+$29:
+  %104 = phi i64 [%101, %$26] ; # X
+  %105 = inttoptr i64 %104 to i64*
+  %106 = load i64, i64* %105
+  br label %$25
+$28:
+  %107 = phi i64 [%101, %$26] ; # X
+  %108 = call i64 @evList(i64 %107)
+  br label %$25
+$25:
+  %109 = phi i64 [%100, %$27], [%104, %$29], [%107, %$28] ; # X
+  %110 = phi i64 [%100, %$27], [%106, %$29], [%108, %$28] ; # ->
 ; # (nil? (eval (car X)))
-  %118 = icmp eq i64 %117, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64)
-  br i1 %118, label %$32, label %$33
-$32:
-  %119 = phi i64 [%85, %$27] ; # Exe
-  %120 = phi i64 [%86, %$27] ; # X
-  %121 = phi i64 [%87, %$27] ; # Y
-  %122 = phi i64 [%99, %$27] ; # Nm
-  %123 = phi i64 [%102, %$27] ; # Z
-  br label %$34
-$33:
-  %124 = phi i64 [%85, %$27] ; # Exe
-  %125 = phi i64 [%86, %$27] ; # X
-  %126 = phi i64 [%87, %$27] ; # Y
-  %127 = phi i64 [%99, %$27] ; # Nm
-  %128 = phi i64 [%102, %$27] ; # Z
+  %111 = icmp eq i64 %110, ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64)
+  br i1 %111, label %$30, label %$31
+$30:
+  %112 = phi i64 [%78, %$25] ; # Exe
+  %113 = phi i64 [%79, %$25] ; # X
+  %114 = phi i64 [%80, %$25] ; # Y
+  %115 = phi i64 [%92, %$25] ; # Nm
+  %116 = phi i64 [%95, %$25] ; # Z
+  br label %$32
+$31:
+  %117 = phi i64 [%78, %$25] ; # Exe
+  %118 = phi i64 [%79, %$25] ; # X
+  %119 = phi i64 [%80, %$25] ; # Y
+  %120 = phi i64 [%92, %$25] ; # Nm
+  %121 = phi i64 [%95, %$25] ; # Z
 ; # (objFile Nm)
-  %129 = call i32 @objFile(i64 %127)
+  %122 = call i32 @objFile(i64 %120)
 ; # (inc (objFile Nm))
-  %130 = add i32 %129, 1
+  %123 = add i32 %122, 1
 ; # (i64 (inc (objFile Nm)))
-  %131 = sext i32 %130 to i64
+  %124 = sext i32 %123 to i64
 ; # (cnt (i64 (inc (objFile Nm))))
-  %132 = shl i64 %131, 4
-  %133 = or i64 %132, 2
+  %125 = shl i64 %124, 4
+  %126 = or i64 %125, 2
 ; # (cons (cnt (i64 (inc (objFile Nm)))) Z)
-  %134 = call i64 @cons(i64 %133, i64 %128)
-  br label %$34
-$34:
-  %135 = phi i64 [%119, %$32], [%124, %$33] ; # Exe
-  %136 = phi i64 [%120, %$32], [%125, %$33] ; # X
-  %137 = phi i64 [%121, %$32], [%126, %$33] ; # Y
-  %138 = phi i64 [%122, %$32], [%127, %$33] ; # Nm
-  %139 = phi i64 [%123, %$32], [%128, %$33] ; # Z
-  %140 = phi i64 [%123, %$32], [%134, %$33] ; # ->
+  %127 = call i64 @cons(i64 %126, i64 %121)
+  br label %$32
+$32:
+  %128 = phi i64 [%112, %$30], [%117, %$31] ; # Exe
+  %129 = phi i64 [%113, %$30], [%118, %$31] ; # X
+  %130 = phi i64 [%114, %$30], [%119, %$31] ; # Y
+  %131 = phi i64 [%115, %$30], [%120, %$31] ; # Nm
+  %132 = phi i64 [%116, %$30], [%121, %$31] ; # Z
+  %133 = phi i64 [%116, %$30], [%127, %$31] ; # ->
   br label %$9
 $9:
-  %141 = phi i64 [%55, %$17], [%135, %$34] ; # Exe
-  %142 = phi i64 [%56, %$17], [%136, %$34] ; # X
-  %143 = phi i64 [%57, %$17], [%137, %$34] ; # Y
-  %144 = phi i64 [%59, %$17], [%140, %$34] ; # ->
-  ret i64 %144
+  %134 = phi i64 [%55, %$17], [%128, %$32] ; # Exe
+  %135 = phi i64 [%56, %$17], [%129, %$32] ; # X
+  %136 = phi i64 [%57, %$17], [%130, %$32] ; # Y
+  %137 = phi i64 [%59, %$17], [%133, %$32] ; # ->
+  ret i64 %137
 }
 
 define i64 @_Blk(i64) align 8 {
@@ -75803,7 +75790,7 @@ $7:
   br label %$9
 $8:
   %23 = phi i64 [%0, %$2] ; # Exe
-; # (let X (needSymb Exe @) (unless (sym? (val (tail (needSymb Exe X)...
+; # (let X (needSymb Exe @) (unless (sym? (val (tail X))) (extErr Exe...
 ; # (needSymb Exe @)
   %24 = xor i64 %18, 8
   %25 = and i64 %24, 14
@@ -75817,125 +75804,112 @@ $10:
 $11:
   %29 = phi i64 [%18, %$8] ; # X
   %30 = phi i64 [%23, %$8] ; # Exe
-; # (unless (sym? (val (tail (needSymb Exe X)))) (extErr Exe X))
-; # (needSymb Exe X)
-  %31 = xor i64 %29, 8
-  %32 = and i64 %31, 14
-  %33 = icmp eq i64 %32, 0
-  br i1 %33, label %$13, label %$12
+; # (unless (sym? (val (tail X))) (extErr Exe X))
+; # (tail X)
+  %31 = add i64 %29, -8
+; # (val (tail X))
+  %32 = inttoptr i64 %31 to i64*
+  %33 = load i64, i64* %32
+; # (sym? (val (tail X)))
+  %34 = and i64 %33, 8
+  %35 = icmp ne i64 %34, 0
+  br i1 %35, label %$13, label %$12
 $12:
-  %34 = phi i64 [%29, %$11] ; # X
-  %35 = phi i64 [%23, %$11] ; # Exe
-  call void @symErr(i64 %35, i64 %34)
+  %36 = phi i64 [%23, %$11] ; # Exe
+  %37 = phi i64 [%29, %$11] ; # X
+; # (extErr Exe X)
+  call void @extErr(i64 %36, i64 %37)
   unreachable
 $13:
-  %36 = phi i64 [%29, %$11] ; # X
-  %37 = phi i64 [%23, %$11] ; # Exe
-; # (tail (needSymb Exe X))
-  %38 = add i64 %36, -8
-; # (val (tail (needSymb Exe X)))
-  %39 = inttoptr i64 %38 to i64*
-  %40 = load i64, i64* %39
-; # (sym? (val (tail (needSymb Exe X))))
-  %41 = and i64 %40, 8
-  %42 = icmp ne i64 %41, 0
-  br i1 %42, label %$15, label %$14
-$14:
-  %43 = phi i64 [%23, %$13] ; # Exe
-  %44 = phi i64 [%29, %$13] ; # X
-; # (extErr Exe X)
-  call void @extErr(i64 %43, i64 %44)
-  unreachable
-$15:
-  %45 = phi i64 [%23, %$13] ; # Exe
-  %46 = phi i64 [%29, %$13] ; # X
+  %38 = phi i64 [%23, %$11] ; # Exe
+  %39 = phi i64 [%29, %$11] ; # X
 ; # (let (Nm (name (& (val (tail X)) -9)) F (objFile Nm) N (objId Nm)...
 ; # (tail X)
-  %47 = add i64 %46, -8
+  %40 = add i64 %39, -8
 ; # (val (tail X))
-  %48 = inttoptr i64 %47 to i64*
-  %49 = load i64, i64* %48
+  %41 = inttoptr i64 %40 to i64*
+  %42 = load i64, i64* %41
 ; # (& (val (tail X)) -9)
-  %50 = and i64 %49, -9
+  %43 = and i64 %42, -9
 ; # (name (& (val (tail X)) -9))
-  br label %$16
+  br label %$14
+$14:
+  %44 = phi i64 [%43, %$13], [%50, %$15] ; # Tail
+  %45 = and i64 %44, 6
+  %46 = icmp ne i64 %45, 0
+  br i1 %46, label %$16, label %$15
+$15:
+  %47 = phi i64 [%44, %$14] ; # Tail
+  %48 = inttoptr i64 %47 to i64*
+  %49 = getelementptr i64, i64* %48, i32 1
+  %50 = load i64, i64* %49
+  br label %$14
 $16:
-  %51 = phi i64 [%50, %$15], [%57, %$17] ; # Tail
-  %52 = and i64 %51, 6
-  %53 = icmp ne i64 %52, 0
-  br i1 %53, label %$18, label %$17
-$17:
-  %54 = phi i64 [%51, %$16] ; # Tail
-  %55 = inttoptr i64 %54 to i64*
-  %56 = getelementptr i64, i64* %55, i32 1
-  %57 = load i64, i64* %56
-  br label %$16
-$18:
-  %58 = phi i64 [%51, %$16] ; # Tail
+  %51 = phi i64 [%44, %$14] ; # Tail
 ; # (objFile Nm)
-  %59 = call i32 @objFile(i64 %58)
+  %52 = call i32 @objFile(i64 %51)
 ; # (objId Nm)
-  %60 = call i64 @objId(i64 %58)
+  %53 = call i64 @objId(i64 %51)
 ; # (when (>= F (val $DBs)) (dbfErr Exe))
 ; # (val $DBs)
-  %61 = load i32, i32* @$DBs
+  %54 = load i32, i32* @$DBs
 ; # (>= F (val $DBs))
-  %62 = icmp sge i32 %59, %61
-  br i1 %62, label %$19, label %$20
-$19:
-  %63 = phi i64 [%45, %$18] ; # Exe
-  %64 = phi i64 [%46, %$18] ; # X
-  %65 = phi i64 [%58, %$18] ; # Nm
-  %66 = phi i32 [%59, %$18] ; # F
-  %67 = phi i64 [%60, %$18] ; # N
+  %55 = icmp sge i32 %52, %54
+  br i1 %55, label %$17, label %$18
+$17:
+  %56 = phi i64 [%38, %$16] ; # Exe
+  %57 = phi i64 [%39, %$16] ; # X
+  %58 = phi i64 [%51, %$16] ; # Nm
+  %59 = phi i32 [%52, %$16] ; # F
+  %60 = phi i64 [%53, %$16] ; # N
 ; # (dbfErr Exe)
-  call void @dbfErr(i64 %63)
+  call void @dbfErr(i64 %56)
   unreachable
-$20:
-  %68 = phi i64 [%45, %$18] ; # Exe
-  %69 = phi i64 [%46, %$18] ; # X
-  %70 = phi i64 [%58, %$18] ; # Nm
-  %71 = phi i32 [%59, %$18] ; # F
-  %72 = phi i64 [%60, %$18] ; # N
+$18:
+  %61 = phi i64 [%38, %$16] ; # Exe
+  %62 = phi i64 [%39, %$16] ; # X
+  %63 = phi i64 [%51, %$16] ; # Nm
+  %64 = phi i32 [%52, %$16] ; # F
+  %65 = phi i64 [%53, %$16] ; # N
 ; # (let Db: (dbFile (ofs (val $DbFiles) (* F (dbFile T)))) (tryLock ...
 ; # (val $DbFiles)
-  %73 = load i8*, i8** @$DbFiles
+  %66 = load i8*, i8** @$DbFiles
 ; # (* F (dbFile T))
-  %74 = mul i32 %71, 48
+  %67 = mul i32 %64, 48
 ; # (ofs (val $DbFiles) (* F (dbFile T)))
-  %75 = getelementptr i8, i8* %73, i32 %74
+  %68 = getelementptr i8, i8* %66, i32 %67
 ; # (Db:)
 ; # (Db: siz)
-  %76 = getelementptr i8, i8* %75, i32 12
-  %77 = bitcast i8* %76 to i32*
-  %78 = load i32, i32* %77
+  %69 = getelementptr i8, i8* %68, i32 12
+  %70 = bitcast i8* %69 to i32*
+  %71 = load i32, i32* %70
 ; # (i64 (Db: siz))
-  %79 = sext i32 %78 to i64
+  %72 = sext i32 %71 to i64
 ; # (* N (i64 (Db: siz)))
-  %80 = mul i64 %72, %79
+  %73 = mul i64 %65, %72
 ; # (tryLock (Db:) (* N (i64 (Db: siz))) 1)
-  %81 = call i32 @tryLock(i8* %75, i64 %80, i64 1)
+  %74 = call i32 @tryLock(i8* %68, i64 %73, i64 1)
   br label %$9
 $9:
-  %82 = phi i64 [%20, %$7], [%68, %$20] ; # Exe
-  %83 = phi i32 [%22, %$7], [%81, %$20] ; # ->
-  %84 = icmp ne i32 %83, 0
-  br i1 %84, label %$21, label %$22
-$21:
-  %85 = phi i64 [%82, %$9] ; # Exe
+  %75 = phi i64 [%20, %$7], [%61, %$18] ; # Exe
+  %76 = phi i32 [%22, %$7], [%74, %$18] ; # ->
+  %77 = icmp ne i32 %76, 0
+  br i1 %77, label %$19, label %$20
+$19:
+  %78 = phi i64 [%75, %$9] ; # Exe
 ; # (i64 @)
-  %86 = sext i32 %83 to i64
+  %79 = sext i32 %76 to i64
 ; # (cnt (i64 @))
-  %87 = shl i64 %86, 4
-  %88 = or i64 %87, 2
-  br label %$23
-$22:
-  %89 = phi i64 [%82, %$9] ; # Exe
-  br label %$23
-$23:
-  %90 = phi i64 [%85, %$21], [%89, %$22] ; # Exe
-  %91 = phi i64 [%88, %$21], [ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64), %$22] ; # ->
-  ret i64 %91
+  %80 = shl i64 %79, 4
+  %81 = or i64 %80, 2
+  br label %$21
+$20:
+  %82 = phi i64 [%75, %$9] ; # Exe
+  br label %$21
+$21:
+  %83 = phi i64 [%78, %$19], [%82, %$20] ; # Exe
+  %84 = phi i64 [%81, %$19], [ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 8) to i64), %$20] ; # ->
+  ret i64 %84
 }
 
 define void @db(i64, i64, i64) align 8 {

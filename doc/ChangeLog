@@ -1,4 +1,6 @@
 26.12.15
+   Tunings in '_Id' and '_Lock'
+      src/db.l
    Tunings in 'rlGetc' and '_Plio'
       src/io.l
    Tunings in 'compare' and 'natRetFloat'
