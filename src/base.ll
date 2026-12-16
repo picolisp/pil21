@@ -1561,7 +1561,7 @@ declare void @llvm.donothing() nounwind readnone
 @$Version = global [3 x i64] [
   i64 418,
   i64 194,
-  i64 242
+  i64 258
 ], align 8
 @$TBuf = global [2 x i8] [
   i8 5,
@@ -51526,16 +51526,16 @@ $1:
   %37 = bitcast i8* %0 to i8**
   %38 = load i8*, i8** %37
   store i8* %38, i8** bitcast (i8* getelementptr (i8, i8* bitcast ([25 x i64]* @env to i8*), i32 48) to i8**)
-; # (i64 C)
-  %39 = sext i32 %1 to i64
-; # (cnt (i64 C))
+; # (i64u C)
+  %39 = zext i32 %1 to i64
+; # (cnt (i64u C))
   %40 = shl i64 %39, 4
   %41 = or i64 %40, 2
-; # (consStr (cnt (i64 C)))
+; # (consStr (cnt (i64u C)))
   %42 = call i64 @consStr(i64 %41)
   %43 = inttoptr i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([898 x i64]* @SymTab to i8*), i32 472) to i64) to i64*
   store i64 %42, i64* %43
-; # (if D (consStr (cnt (i64 @))) $Nil)
+; # (if D (consStr (cnt (i64u @))) $Nil)
   %44 = icmp ne i32 %2, 0
   br i1 %44, label %$2, label %$3
 $2:
@@ -51545,12 +51545,12 @@ $2:
   %48 = phi i64 [%4, %$1] ; # At
   %49 = phi i64 [%14, %$1] ; # At2
   %50 = phi i64 [%24, %$1] ; # At3
-; # (i64 @)
-  %51 = sext i32 %2 to i64
-; # (cnt (i64 @))
+; # (i64u @)
+  %51 = zext i32 %2 to i64
+; # (cnt (i64u @))
   %52 = shl i64 %51, 4
   %53 = or i64 %52, 2
-; # (consStr (cnt (i64 @)))
+; # (consStr (cnt (i64u @)))
   %54 = call i64 @consStr(i64 %53)
   br label %$4
 $3:

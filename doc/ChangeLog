@@ -1,4 +1,8 @@
-26.12.15
+26.12.16  (https://github.com/simplex-chat/picolisp/pull/)
+   Bug in 'output' for 4-byte characters
+      src/io.l
+
+26.12.15  (https://github.com/simplex-chat/picolisp/pull/)
    Tunings in '_Id' and '_Lock'
       src/db.l
    Tunings in 'rlGetc' and '_Plio'
@@ -8,7 +12,7 @@
    Tunings in 'mulu', 'decs', 'cmpu', '_Rand', 'sub1' and 'subu'
       src/big.l
 
-26.12.14
+26.12.14  (https://github.com/simplex-chat/picolisp/pull/)
    Add more test cases
       test/src/big.l
       test/src/flow.l
@@ -24,7 +28,6 @@
    Bug in 'dec' if current value is 'NIL'
       src/big.l
    Use direct target label specifications in 'loop'
-   (https://github.com/simplex-chat/picolisp/pull/10/changes)
       src/lib/llvm.l
 
 26.12.1

@@ -1,4 +1,4 @@
-# 15dec26 Software Lab. Alexander Burger
+# 16dec26 Software Lab. Alexander Burger
 
 (symbols '(llvm))
 
@@ -616,8 +616,8 @@ selectErr)
       (set
          (i8** $Put) (Iox: fun)
          $OutFrames (Iox: link)
-         $At2 (consStr (cnt (i64 C)))
-         $At3 (if D (consStr (cnt (i64 @))) $Nil) )
+         $At2 (consStr (cnt (i64u C)))
+         $At3 (if D (consStr (cnt (i64u @))) $Nil) )
       (eval (Iox: exe))
       (set
          $OutFrames (Iox:)
