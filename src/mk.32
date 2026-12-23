@@ -1,0 +1,48 @@
+#!/bin/bash
+# 21dec26abu
+
+CC="clang"
+PIL="../pil"
+ASM="opt -O2"
+LLC="llc"
+LINK="llvm-link"
+STRIP="strip"
+
+BIN="../bin"
+LIB="../lib"
+
+OS="\"$(uname)\""
+CPU="\"$(uname -m)\""
+
+$CC -S -emit-llvm -x c /dev/null -o - | grep '^target ' > tmp.target
+
+$CC -w -D_OS=$OS -D_CPU=$CPU sysdefs.c  &&  ./a.out > $LIB/sysdefs  &&  rm ./a.out
+
+
+cat tmp.target base32.ll > tmp.ll
+$ASM -O2 -o base32.bc tmp.ll
+
+$CC -O3 -w -c -o lib.bc -D_OS=$OS -D_CPU=$CPU `pkg-config --cflags libffi` -emit-llvm lib.c
+
+$LINK -o picolisp.bc base32.bc lib.bc
+
+$LINK -o picolisp.bc base32.bc lib.bc
+$LLC picolisp.bc -o picolisp.s
+$CC picolisp.s -o $BIN/picolisp -no-pie -rdynamic -lc -lutil -lm -ldl `pkg-config --libs readline libffi`
+$STRIP $BIN/picolisp
+
+
+function mkLib() {
+   cat tmp.target ${1}32.ll > tmp.ll
+   $ASM -o ${1}32.bc tmp.ll
+
+   $LLC -relocation-model=pic -filetype=obj ${1}32.bc -o ${1}32.o
+   $CC -shared ${1}32.o -o $LIB/${1}.so
+   $STRIP $LIB/${1}.so
+}
+
+mkLib ext
+mkLib ht
+
+
+rm tmp.target tmp.ll

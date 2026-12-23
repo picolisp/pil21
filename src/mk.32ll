@@ -1,0 +1,8 @@
+#!/bin/bash
+# 21dec26abu
+
+PIL="../pil"
+
+$PIL lib/llvm.l -32bit lib/ex.l main.l -bye > base32.ll
+$PIL lib/llvm.l -32bit ext.l -bye > ext32.ll
+$PIL lib/llvm.l -32bit ht.l -bye > ht32.ll
