@@ -1,4 +1,4 @@
-# 11dec25 Software Lab. Alexander Burger
+# 23dec26 Software Lab. Alexander Burger
 
 (symbols 'vip 'pico)
 
@@ -52,13 +52,13 @@ reset posChar getText s-expr command vipA vipZ vi)
          (pack
             (mkLoc
                (if (info File)
-                  (if (=0 (%@ "realpath" 'N File '(R (`PATH_MAX C . `PATH_MAX))))
+                  (if (=0 (%@ "realpath" 'P File '(R (`PATH_MAX C . `PATH_MAX))))
                      F R )
                   (let L (rot (split F "/"))
                      (if
                         (and
                            (cdr L)
-                           (n0 (%@ "realpath" 'N (glue "/" @) '(R (`PATH_MAX C . `PATH_MAX)))) )
+                           (n0 (%@ "realpath" 'P (glue "/" @) '(R (`PATH_MAX C . `PATH_MAX)))) )
                         (conc R (list "/") (car L))
                         F ) ) ) ) ) ) ) )
 

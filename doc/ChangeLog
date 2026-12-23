@@ -1,4 +1,6 @@
 26.12.23
+   Use 'P' instead of 'N' as return type of realpath() native calls
+      lib/vip.l
    Support 32-bit architectures via '-32bit' option
       src/lib/llvm.l
       src/lib.c
