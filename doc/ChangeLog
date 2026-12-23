@@ -1,3 +1,10 @@
+26.12.23
+   Support 32-bit architectures via '-32bit' option
+      src/lib/llvm.l
+      src/lib.c
+      src/dec.l
+      src/main.l
+
 26.12.16  (https://github.com/simplex-chat/picolisp/pull/)
    Bug in 'output' for 4-byte characters
       src/io.l

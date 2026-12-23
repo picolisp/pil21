@@ -1,4 +1,4 @@
-// 10nov25 Software Lab. Alexander Burger
+// 22dec26 Software Lab. Alexander Burger
 
 #include "pico.h"
 
@@ -642,10 +642,17 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
       rtype = &ffi_type_void;
    else if (x == (uint64_t)(SymTab + T))
       rtype = &ffi_type_sint64;
+#if UINTPTR_MAX == UINT32_MAX
+   else if (x == (uint64_t)(SymTab + N))
+      rtype = &ffi_type_sint32;
+   else if (x == (uint64_t)(SymTab + P))
+      rtype = &ffi_type_uint32;
+#else
    else if (x == (uint64_t)(SymTab + N))
       rtype = &ffi_type_sint64;
    else if (x == (uint64_t)(SymTab + P))
       rtype = &ffi_type_uint64;
+#endif
    else if (x == (uint64_t)(SymTab + I))
       rtype = &ffi_type_sint32;
    else if (x == (uint64_t)(SymTab + C))
@@ -661,9 +668,15 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
    for (i = 0; i < nargs; ++i, y = cdr(y)) {
       x  = car(y);
       if (num(x))
+#if UINTPTR_MAX == UINT32_MAX
+         p->args[i] = &ffi_type_sint32;
+#else
          p->args[i] = &ffi_type_sint64;
-      else if (sym(x) || car(x) == (uint64_t)(SymTab + T))
+#endif
+      else if (sym(x))
          p->args[i] = &ffi_type_pointer;
+      else if (car(x) == (uint64_t)(SymTab + T))
+         p->args[i] = &ffi_type_sint64;
       else if (cnt(cdr(x)))
          p->args[i] = (cdr(x) & 8)? &ffi_type_float : &ffi_type_double;
       else

@@ -1,19 +1,23 @@
-# 14dec26 Software Lab. Alexander Burger
+# 20dec26 Software Lab. Alexander Burger
 
 ### PicoLisp LLVM frontend ###
 (zap 'llvm) (symbols 'llvm 'pico)
 
-(local) (*Quiche @ @@ @@@ quiche cross void null i1 i1* i1** i8 i8* i8**
-i8*** i16 i16* i16** i32 i32* i32** i64 i64* i64** any YES NO ZERO -ZERO
-ONE -ONE SymTab begin end $ ? short equ global var str const globals
-array table symTab inline tailcall define struct $Nil $T $Link drop)
+(local) (*32bit *Quiche @ @@ @@@ 32bit quiche cross void null i1 i1*
+i1** i8 i8* i8** i8*** i16 i16* i16** i32 i32* i32** i64 i64* i64** any
+YES NO ZERO -ZERO ONE -ONE SymTab begin end $ ? short equ global var str
+addr const globals array table symTab inline tailcall define struct $Nil
+$T $Link drop)
 
 (import pico llvm symbols local T NIL load use setq prog */ ** >> char hex)
 
 (de quiche ()
    (on *Quiche) )
 
-(export quiche)
+(de 32bit ()
+   (on *32bit) )
+
+(export quiche 32bit)
 
 ### Cross-compiler private ###
 (symbols 'cross 'llvm 'pico)
@@ -106,7 +110,7 @@ End Safe *Safe)
    (prinl)
    (for L *Strings
       (prinl (caddr L) " = " (cdddr L)) )
-   (when Map
+   (when (and Map (not *32bit))
       (out Map
          (for Sym (idx '*Map)
             (let X (val Sym)
@@ -338,32 +342,37 @@ End Safe *Safe)
                (prin C) ) )
          (prinl "\\00\"") ) ) )
 
+(de addr pico~@
+   (prin (if *32bit "  i64 bitcast (<2 x i32> <i32 ptrtoint (" "  i64 ptrtoint ("))
+   (pass prin)
+   (prin (if *32bit " to i32), i32 0> to i64)" " to i64)")) )
+
 (de const (Val Var)
    (cond
       ((pre? "_" Val)
          (ifn Var
-            (prin
-               "  i64 ptrtoint (i8* getelementptr (i8, i8* bitcast "
+            (addr
+               "i8* getelementptr (i8, i8* bitcast "
                (if (pre? "__" Val) "(i64(i64,i64)*" "(i64(i64)*")
                " @"
                Val
-               " to i8*), i32 2) to i64)" )
+               " to i8*), i32 2)" )
             (prin "  i64 " (short (length (val Var))))
             (push Var
                (text
-                  "  i64 ptrtoint (i8* bitcast @1 @@@2 to i8*) to i64)"
+                  "i8* bitcast @1 @@@2 to i8*)"
                   (if (pre? "__" Val) "(i64(i64,i64)*" "(i64(i64)*")
                   Val ) ) ) )
       ((pre? "$" Val)
          (if (; Val offset)
-            (prin
-               "  i64 ptrtoint (i8* getelementptr (i8, i8* bitcast (["
+            (addr
+               "i8* getelementptr (i8, i8* bitcast (["
                (; Val table length)
                " x i64]* @"
                (; Val table)
                " to i8*), i32 "
                pico~@
-               ") to i64)" )
+               ")" )
             (prin Val) ) )
       (T
          (prin "  i64 " (eval Val)) ) ) )
@@ -388,10 +397,11 @@ End Safe *Safe)
                (T
                   (prinl *Shared " [")
                   (for (I . X) Lst
-                     (prinl
-                        "  " Typ " " (eval X)
-                        (unless (== I Len) ",") ) )
-                  (prinl "]") ) ) ) ) ) )
+                     (if (== 'i64 Typ)
+                        (const X)
+                        (prin "  " Typ " " (eval X)) )
+                     (prinl (unless (== I Len) ",")) )
+                  (prinl "]" (and (== 'i64 Typ) ", align 16")) ) ) ) ) ) )
 
 (de table Args
    (let
@@ -438,15 +448,13 @@ End Safe *Safe)
                   ((caddr Lst) (const (cadr Lst)))
                   ((pair Typ)
                      (if (sub? "*" Typ)
-                        (prin "  i64 ptrtoint" " (" (cadr Lst) " " (caddr Lst) " to i64)")
+                        (addr (cadr Lst) " " (caddr Lst))
                         (prin "  i64 " (caddr Lst)) ) )
                   (NIL
-                     (prin
-                        "  i64 ptrtoint ("
+                     (addr
                         (func pico~@)
                         (if (== null (caddr Lst)) " " " @")
-                        (caddr Lst)
-                        " to i64)" ) ) )
+                        (caddr Lst) ) ) )
                (prinl (unless (== Lst (last Args)) ",")) ) ) ) )
    (unless *Shared
       (prinl "], align 8") ) )
@@ -499,12 +507,13 @@ End Safe *Safe)
                   ((cdr Name)
                      (prinl "  i64 " (car Name) ",") )
                   (NIL
-                     (prinl
-                        "  i64 ptrtoint (i8* getelementptr (i8, i8* bitcast ([" (; Table length) " x i64]* @"
+                     (addr
+                        "i8* getelementptr (i8, i8* bitcast ([" (; Table length) " x i64]* @"
                         Table
                         " to i8*), i32 "
                         (+ I 16 4)
-                        ") to i64)," ) ) )
+                        ")" )
+                     (prinl ",") ) )
                (if *Quiche
                   (const (caddr Lst) '*JumpTab)  # Value
                   (const (caddr Lst)) )
@@ -525,11 +534,11 @@ End Safe *Safe)
             (prinl "@$JumpIx = global i64 0")  # 0 .. 63
             (prinl "@$JumpTab = " "global [" (+ (length *JumpTab) DLMAX) " x i64] [")
             (for S (reverse *JumpTab)
-               (prinl S ",") )
+               (addr S)
+               (prinl ",") )
             (for I DLMAX  # Empty slots for 'dlfun'
-               (prinl
-                  "  i64 ptrtoint (i8* bitcast (i64(i64)* @_Nil to i8*) to i64)"
-                  (unless (== I DLMAX) ",")) )
+               (addr "i8* bitcast (i64(i64)* @_Nil to i8*)")
+               (prinl (unless (== I DLMAX) ",")) )
             (prinl "]") ) ) ) )
 
 (de inline Lst
@@ -559,93 +568,113 @@ End Safe *Safe)
    (if (memq Sym *Exclude)
       (def Sym
          '(() (link "call void @llvm.donothing()")) )
-      (when Body
-         (prinl)
-         (let? L (asoq Sym *Patch)
-            (pico~patch Body (cadr L) (caddr L)) ) )
-      (setq *Ssa -1)
-      (off *Bind *Phi *Safe)
-      (bind (and Body (mapcar fin Args))
-         (with Sym
-            (setq *Ret
-               (if Ret
-                  (type Ret)
-                  (=: noreturn T)
-                  void ) )
-            (cond
-               (Ext (prin "declare " *Ret " @" Sym "("))
-               (Body
-                  (putMap Sym)
-                  (prin "define " *Ret " @" Sym "(") ) )
-            (when
-               (=: args
-                  (replace
-                     (ifn Body
-                        Args
-                        (mapcar
-                           '((A)
-                              (push '*Bind (fin A))
-                              (set
-                                 (set (fin A) (pack "%" (inc '*Ssa)))
-                                 (if (atom A) 'any (car A)) ) )
-                           Args ) )
-                     'any 'i64 ) )
-               (=: sign (cons *Ret (: args)))
-               (when (or Ext Body)
-                  (prin (car (: args)))
-                  (for A (cdr (: args))
-                     (prin ", " A) ) ) )
-            (cond
-               (Ext (prinl ")"))
-               (Body (prinl ") align 8 {")) )
-            (def This
-               (list 'pico~@
-                  (make
-                     (link 'let 'A
-                        (list 'mapcar
-                           ''((Typ) (pack Typ " " (next)))
-                           (lit (: args)) ) )
-                     (link '(log))
-                     (let L
-                        (list
-                           '*Call " " (lit *Ret) " @" (lit Sym)
-                           "(" '(glue ", " A) ")" )
-                        (link
-                           (if (== void *Ret)
-                              (list 'link (cons 'pack L))
-                              (cons 'ssa '(inc '*Ssa) L) ) ) )
-                     (if (: noreturn)
-                        (link '(link "unreachable") NIL)
-                        (link
-                           (or
-                              (== void *Ret)
-                              (list 'def '(pack "%" *Ssa) (lit Ret)) ) ) ) ) ) ) )
+      (let TR (=T Ret)
+         (when TR
+            (setq Ret (if *32bit 'i32 'i64)) )
+         (map
+            '((L)
+               (when (=T (car L))
+                  (set L (if *32bit 'i32 'i64)) ) )
+            Args )
          (when Body
-            (let (*Lbl 1  *Log T)
-               (for X
-                  (make
-                     (label *Lbl)
-                     (let? R (run Body)
-                        (and *Safe (drop *Safe))
-                        (if (== void *Ret)
-                           (link "ret void")
-                           (link (pack "ret " *Ret " " R)) ) ) )
-                  (cond
-                     ((num? X)
-                        (prinl "$" X ":")
-                        (for L (cdr (asoq X *Phi))
-                           (when (cadr L)
-                              (prin
-                                 "  " (cadr L) " = phi "
-                                 (type (val (cadr L)))
-                                 " [" (cdaddr L) ", %$" (caaddr L) "]" )
-                              (for X (cdddr L)
-                                 (prin ", [" (cdr X) ", %$" (car X) "]") )
-                              (prinl " ; # " (or (name (car L)) "->")) ) ) )
-                     ((atom X) (prinl "  " X))
-                     ((not (car X)) (prinl "; # " (cdr X)))
-                     (T (prinl "  " (car X) " = " (cdr X))) ) ) )
-            (prinl "}") ) ) ) )
+            (prinl)
+            (let? L (asoq Sym *Patch)
+               (pico~patch Body (cadr L) (caddr L)) ) )
+         (setq *Ssa -1)
+         (off *Bind *Phi *Safe)
+         (bind (and Body (mapcar fin Args))
+            (with Sym
+               (setq *Ret
+                  (if Ret
+                     (type Ret)
+                     (=: noreturn T)
+                     void ) )
+               (cond
+                  (Ext (prin "declare " *Ret " @" Sym "("))
+                  (Body
+                     (putMap Sym)
+                     (prin "define " *Ret " @" Sym "(") ) )
+               (when
+                  (=: args
+                     (replace
+                        (ifn Body
+                           Args
+                           (mapcar
+                              '((A)
+                                 (push '*Bind (fin A))
+                                 (set
+                                    (set (fin A) (pack "%" (inc '*Ssa)))
+                                    (if (atom A) 'any (car A)) ) )
+                              Args ) )
+                        'any 'i64 ) )
+                  (=: sign (cons *Ret (: args)))
+                  (when (or Ext Body)
+                     (prin (car (: args)))
+                     (for A (cdr (: args))
+                        (prin ", " A) ) ) )
+               (cond
+                  (Ext (prinl ")"))
+                  (Body (prinl ") align 8 {")) )
+               (def This
+                  (list 'pico~@
+                     (make
+                        (link 'let 'A
+                           (list 'mapcar
+                              ''((Typ)
+                                 (let S (next)
+                                    (and
+                                       (sym? S)
+                                       (== 'i64 (val S))
+                                       (== 'i32 Typ)
+                                       (ssa (inc '*Ssa) "trunc i64 " S " to i32")
+                                       (setq S (pack "%" *Ssa)) )
+                                    (pack Typ " " S) ) )
+                              (lit (: args)) ) )
+                        (link '(log))
+                        (let L
+                           (list
+                              '*Call " " (lit *Ret) " @" (lit Sym)
+                              "(" '(glue ", " A) ")" )
+                           (link
+                              (if (== void *Ret)
+                                 (list 'link (cons 'pack L))
+                                 (cons 'ssa '(inc '*Ssa) L) ) ) )
+                        (cond
+                           ((: noreturn) (link '(link "unreachable") NIL))
+                           ((== void *Ret) (link T))
+                           ((and TR *32bit)
+                              (link
+                                 '(ssa (inc '*Ssa) "sext i32 %" (dec *Ssa) " to i64")
+                                 '(def (pack "%" *Ssa) 'i64) ) )
+                           (T
+                              (link
+                                 (list 'def '(pack "%" *Ssa) (lit Ret)) ) ) ) ) ) ) )
+            (when Body
+               (let (*Lbl 1  *Log T)
+                  (for X
+                     (make
+                        (label *Lbl)
+                        (let? R (run Body)
+                           (and *Safe (drop *Safe))
+                           (if (== void *Ret)
+                              (link "ret void")
+                              (link (pack "ret " *Ret " " R)) ) ) )
+                     (cond
+                        ((num? X)
+                           (prinl "$" X ":")
+                           (for L (cdr (asoq X *Phi))
+                              (when (cadr L)
+                                 (prin
+                                    "  " (cadr L) " = phi "
+                                    (type (val (cadr L)))
+                                    " [" (cdaddr L) ", %$" (caaddr L) "]" )
+                                 (for X (cdddr L)
+                                    (prin ", [" (cdr X) ", %$" (car X) "]") )
+                                 (prinl " ; # " (or (name (car L)) "->")) ) ) )
+                        ((atom X) (prinl "  " X))
+                        ((not (car X)) (prinl "; # " (cdr X)))
+                        (T (prinl "  " (car X) " = " (cdr X))) ) ) )
+               (prinl "}") ) ) ) ) )
 
 (de struct Lst
    (def (putMap (car Lst))
@@ -777,11 +806,12 @@ End Safe *Safe)
       (if (num? X)
          (def (format X) 'i32)
          (let V (type (val X))
-            (casq V
-               ((i1 i8) (ssa (inc '*Ssa) "zext " V " " X " to i32"))
-               ((i64 any) (ssa (inc '*Ssa) "trunc " V " " X " to i32"))
-               (T (quit "Bad type" V)) ) )
-         (def (pack "%" *Ssa) 'i32) ) )
+            (unless (== 'i32 V)
+               (casq V
+                  ((i1 i8) (ssa (inc '*Ssa) "zext " V " " X " to i32"))
+                  ((i64 any) (ssa (inc '*Ssa) "trunc " V " " X " to i32"))
+                  (T (quit "Bad type" V)) ) )
+            (def (pack "%" *Ssa) 'i32) ) ) )
    (llvm~i32) )
 
 (asm ()
@@ -1534,7 +1564,11 @@ End Safe *Safe)
             F (func L)
             A
             (mapcar
-               '((Typ) (pack Typ " " (next)))
+               '((Typ)
+                  (pack
+                     (if2 (=T Typ) *32bit 'i32 'i64 Typ Typ)
+                     " "
+                     (next) ) )
                (cdr L) ) )
          (ssa (inc '*Ssa) "load " F ", " F "* " Fun)
          (let S

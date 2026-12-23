@@ -1,4 +1,4 @@
-# 15dec26 Software Lab. Alexander Burger
+# 20dec26 Software Lab. Alexander Burger
 
 (symbols '(llvm))
 
@@ -43,7 +43,7 @@ _getStdin _putStdout)
          V (link (ofs V 3)) )
       (evList E) ) )
 
-(de wrnl ()
+(de void wrnl ()
    (write 1 ($ "\n") 1) )
 
 (de dbg ((i64 . N) X)
@@ -166,7 +166,12 @@ _getStdin _putStdout)
 
 (de void heapAlloc ()
    (let
-      (H (any (alloc null (* 8 (inc HEAP))))
+      (H
+         (&
+            (+
+               (i64 (alloc null (+ 16 (* 8 (inc HEAP)))))
+               15 )
+            -16 )
          P (ofs H HEAP)
          A (val $Avail) )
       (set P (val $Heaps)  $Heaps H)
