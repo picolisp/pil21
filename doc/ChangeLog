@@ -1,4 +1,6 @@
 26.12.23
+   Default LANG to "en_US.UTF-8"
+      src/httpGate.c
    Use 'P' instead of 'N' as return type of realpath() native calls
       lib/vip.l
    Support 32-bit architectures via '-32bit' option

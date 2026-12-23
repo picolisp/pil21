@@ -1,4 +1,4 @@
-// 06nov25 Software Lab. Alexander Burger
+// 23dec26 Software Lab. Alexander Burger
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -95,7 +95,7 @@ static int readNames(void) {
             strcpy(p, "HOME="), strcpy(p+5, pw->pw_dir);
             p = np->ev[2] = malloc(5 + strlen(ps) + 1);
             strcpy(p, "PORT="), strcpy(p+5, ps);
-            p = np->ev[3] = malloc(5 + strlen(q = getenv("LANG")) + 1);
+            p = np->ev[3] = malloc(5 + strlen(q = getenv("LANG") ?: "en_US.UTF-8") + 1);
             strcpy(p, "LANG="), strcpy(p+5, q);
             np->ev[4] = NULL;
             np->dir = strdup(strtok(NULL, delim));
