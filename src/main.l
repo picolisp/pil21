@@ -1,4 +1,4 @@
-# 20dec26 Software Lab. Alexander Burger
+# 24dec26 Software Lab. Alexander Burger
 
 (symbols '(llvm))
 
@@ -167,11 +167,14 @@ _getStdin _putStdout)
 (de void heapAlloc ()
    (let
       (H
-         (&
-            (+
-               (i64 (alloc null (+ 16 (* 8 (inc HEAP)))))
-               15 )
-            -16 )
+         (pico~if *32bit
+            (any
+               (&
+                  (+
+                     (i64 (alloc null (+ 16 (* 8 (inc HEAP)))))
+                     15 )
+                  -16 ) )
+            (any (alloc null (* 8 (inc HEAP)))) )
          P (ofs H HEAP)
          A (val $Avail) )
       (set P (val $Heaps)  $Heaps H)

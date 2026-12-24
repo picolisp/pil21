@@ -1,6 +1,6 @@
 <!--
 # VIP @lib/vip/html.l
-# 20aug25 Software Lab. Alexander Burger
+# 24dec26 Software Lab. Alexander Burger
 -->
 
 <!DOCTYPE html>
@@ -295,6 +295,16 @@ href="ref_.html#%25">%</a></code>, <code><a href="ref_.html#+">+</a></code> and
 -> 4
 : (/ 60 -3 2 2)
 -> -5
+</pre></dd>
+
+<dt><a id="*32bit"><code>*32bit</code></a></dt>
+<dd>A global constant holding <code>T</code> if the architecture is 32 bit. See
+also <code><a href="refC.html#*CPU">*CPU</a></code> and <code><a
+href="refO.html#*OS">*OS</a></code>.
+
+<pre>
+: *32bit
+-> NIL
 </pre></dd>
 
 <dt><a id=":"><code>(: sym|0 [sym1|cnt ..]) -> any</code></a></dt>

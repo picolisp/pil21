@@ -1,3 +1,11 @@
+26.12.24
+   Support for 32-bit architectures continued
+      src/lib.c
+      src/main.l
+      lib/net.l
+   Global '*32bit'
+      src/glob.l
+      doc/ref_.html
 26.12.23
    Default LANG to "en_US.UTF-8"
       src/httpGate.c

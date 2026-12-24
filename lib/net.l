@@ -1,4 +1,4 @@
-# 13jun24 Software Lab. Alexander Burger
+# 24dec26 Software Lab. Alexander Burger
 
 (sysdefs "errno")
 (sysdefs "networking")
@@ -192,5 +192,5 @@
                         (%@ "freeaddrinfo" 'I Lst)
                         Val )
                      (setq P (struct (+ P ai_next) 'P)) ) ) ) )
-         ((ge0 (%@ "recv" 'N X Buf UDPMAX 0))
+         ((ge0 (%@ "recv" '`(if *32bit 'I 'N) X Buf UDPMAX 0))
             (plio Buf) ) ) ) )

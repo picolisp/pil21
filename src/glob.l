@@ -1,4 +1,4 @@
-# 17mar26 Software Lab. Alexander Burger
+# 24dec26 Software Lab. Alexander Burger
 
 (symbols '(llvm))
 
@@ -127,6 +127,7 @@
    ($W "W" $Nil)
    ($C "C" $Nil)
    ($B "B" $Nil)
+   (NIL "*32bit" `(pico~if *32bit '$T '$Nil))
    ($Db1 0 $Nil)              # Database root symbol '{1}'
    ($Solo "*Solo" ZERO)
    ($At "@" $Nil)

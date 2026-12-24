@@ -1,4 +1,4 @@
-// 22dec26 Software Lab. Alexander Burger
+// 24dec26 Software Lab. Alexander Burger
 
 #include "pico.h"
 
@@ -642,19 +642,14 @@ ffi *ffiPrep(char *lib, char *fun, uint64_t lst) {
       rtype = &ffi_type_void;
    else if (x == (uint64_t)(SymTab + T))
       rtype = &ffi_type_sint64;
-#if UINTPTR_MAX == UINT32_MAX
-   else if (x == (uint64_t)(SymTab + N))
-      rtype = &ffi_type_sint32;
-   else if (x == (uint64_t)(SymTab + P))
-      rtype = &ffi_type_uint32;
-#else
    else if (x == (uint64_t)(SymTab + N))
       rtype = &ffi_type_sint64;
    else if (x == (uint64_t)(SymTab + P))
-      rtype = &ffi_type_uint64;
-#endif
+      rtype = &ffi_type_pointer;
    else if (x == (uint64_t)(SymTab + I))
       rtype = &ffi_type_sint32;
+   else if (x == (uint64_t)(SymTab + U))
+      rtype = &ffi_type_uint32;
    else if (x == (uint64_t)(SymTab + C))
       rtype = &ffi_type_uint32;
    else if (x == (uint64_t)(SymTab + W))
