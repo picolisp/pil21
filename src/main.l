@@ -1380,10 +1380,14 @@ atomErr pairErr lstErr varErr itemErr protErr lockErr forkErr symNspErr)
          (let P (i64* (val Ptr))
             (set Ptr (i8* (inc P)))
             (box (val P)) ) )
-      ((== Spec $P)  # 'P' Pointer (unsigned 64 bit)
-         (let P (i64* (val Ptr))
-            (set Ptr (i8* (inc P)))
-            (box64 (val P)) ) )
+      ((== Spec $P)  # 'P' Pointer
+         (pico~if *32bit
+            (let P (i32* (val Ptr))  # (unsigned 32 bit)
+               (set Ptr (i8* (inc P)))
+               (cnt (i64u (val P))) )
+            (let P (i64* (val Ptr))  # (unsigned 64 bit)
+               (set Ptr (i8* (inc P)))
+               (box64 (val P)) ) ) )
       ((== Spec $I)  # 'I' Integer (signed 32 bit)
          (if
             (ge0
