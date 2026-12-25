@@ -24,5 +24,10 @@ jobs:
           export PATH="$(brew --prefix llvm)/bin:$PATH"
           touch src/*.ll
           make -C src -f Makefile.macos CC=clang
+      - name: Generated files match the sources
+        if: runner.os == 'Linux'
+        run: |
+          make -C src -B base.ll ext.ll ht.ll
+          git diff --exit-code src/base.ll src/ext.ll src/ht.ll lib/map
       - name: Test
         run: ./pil lib/test.l -bye +
