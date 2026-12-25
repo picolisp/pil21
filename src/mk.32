@@ -1,5 +1,5 @@
 #!/bin/bash
-# 21dec26abu
+# 25dec26abu
 
 CC="clang"
 PIL="../pil"
@@ -22,7 +22,7 @@ $CC -w -D_OS=$OS -D_CPU=$CPU sysdefs.c  &&  ./a.out > $LIB/sysdefs  &&  rm ./a.o
 cat tmp.target base32.ll > tmp.ll
 $ASM -O2 -o base32.bc tmp.ll
 
-$CC -O3 -w -c -o lib.bc -D_OS=$OS -D_CPU=$CPU `pkg-config --cflags libffi` -emit-llvm lib.c
+$CC -O3 -w -c -o lib.bc -D_TIME_BITS=64 -D_FILE_OFFSET_BITS=64 -D_OS=$OS -D_CPU=$CPU `pkg-config --cflags libffi` -emit-llvm lib.c
 
 $LINK -o picolisp.bc base32.bc lib.bc
 

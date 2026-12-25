@@ -1,4 +1,4 @@
-# 20dec26 Software Lab. Alexander Burger
+# 25dec26 Software Lab. Alexander Burger
 
 (symbols '(llvm))
 
@@ -134,8 +134,8 @@ dlerror dup dup2 close signal waitpid poll setjmp longjmp kill exit)
 (de T i32 tcsetpgrp (i32 i32))
 (de T T read (i32 i8* T))
 (de T T write (i32 i8* T))
-(de T T pread (i32 i8* T T))
-(de T T pwrite (i32 i8* T T))
+(de T T pread (i32 i8* T i64))
+(de T T pwrite (i32 i8* T i64))
 (de T i32 fread (i8* T T i8*))
 (de T i32 fwrite (i8* T T i8*))
 (de T i32 putc_unlocked (i32 i8*))
@@ -276,10 +276,10 @@ socketPair fcntlCloExec fcntlSetFl nonBlocking fcntlSetOwn getDir)
 # Locking
 (local) (rdLock wrLock unLock getLock)
 
-(de T i32 rdLock (i32 T T i1))
-(de T i32 wrLock (i32 T T i1))
-(de T i32 unLock (i32 T T))
-(de T i32 getLock (i32 T T))
+(de T i32 rdLock (i32 i64 i64 i1))
+(de T i32 wrLock (i32 i64 i64 i1))
+(de T i32 unLock (i32 i64 i64))
+(de T i32 getLock (i32 i64 i64))
 
 # Catch and Throw
 (local) (JmpBufSize QuitRst SoRst)

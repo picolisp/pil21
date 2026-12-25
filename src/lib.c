@@ -1,4 +1,4 @@
-// 24dec26 Software Lab. Alexander Burger
+// 25dec26 Software Lab. Alexander Burger
 
 #include "pico.h"
 
@@ -400,7 +400,6 @@ void pollIgn(struct pollfd *p) {
 int32_t gPoll(struct pollfd *fds, int32_t nfds, int64_t timeout) {
 #ifdef __linux__
    struct timespec ts, *tp;
-   extern int ppoll(struct pollfd *fds, nfds_t nfds, const struct timespec *tmo_p, const sigset_t *sigmask);
 
    if (timeout == 9223372036854775807) {  // 292MY
       int i = nfds;
@@ -615,10 +614,7 @@ void bufDouble(uint64_t value, int64_t scl, double *p) {
    *p = sign(value)? -d : d;
 }
 
-#define _GNU_SOURCE
-#define __USE_GNU
 #include <dlfcn.h>
-
 #include <ffi.h>
 
 typedef struct ffi {

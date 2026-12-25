@@ -1,4 +1,6 @@
-// 27sep25 Software Lab. Alexander Burger
+// 25dec26 Software Lab. Alexander Burger
+
+#define _GNU_SOURCE
 
 #include <stdint.h>
 #include <string.h>

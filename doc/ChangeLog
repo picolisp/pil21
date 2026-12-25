@@ -1,3 +1,12 @@
+26.12.25
+   'poll' calls for "modern" 32-bit architectures
+      src/pico.h
+      src/lib.c
+   Revert 'off_t' usages to i64 for "modern" 32-bit architectures
+      src/dec.l
+   Error in reference: 'db' is *not* deprecated
+      doc/refD.html
+
 26.12.24
    Support for 32-bit architectures continued
       src/lib.c
