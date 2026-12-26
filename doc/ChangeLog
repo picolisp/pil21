@@ -1,3 +1,7 @@
+26.12.26
+   Change all "-O3" to "-O2"
+      src/Makefile
+
 26.12.25
    'poll' calls for "modern" 32-bit architectures
       src/pico.h

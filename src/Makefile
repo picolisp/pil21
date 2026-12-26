@@ -1,4 +1,4 @@
-# 13mar26 Software Lab. Alexander Burger
+# 26dec26 Software Lab. Alexander Burger
 
 .SILENT:
 
@@ -51,7 +51,7 @@ base.ll: $(INC) $(SRC) lib/ex.l
 	mv base.map $(LIB)/map
 
 lib.bc: pico.h lib.c
-	$(CC) -O3 -w -c -o lib.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.c
+	$(CC) -O2 -w -c -o lib.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.c
 
 # Base system as shared library
 $(LIB)/picolisp.so: picolisp.so.bc
@@ -70,7 +70,7 @@ base.so.ll: $(INC) $(SRC) lib/so.l
 	rm base.map
 
 lib.so.bc: pico.h lib.so.c
-	$(CC) -O3 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
+	$(CC) -O2 -w -c -fPIC -o lib.so.bc -D_OS='"$(OS)"' -D_CPU='"$(CPU)"' `pkg-config --cflags libffi` -emit-llvm lib.so.c
 
 # Extension libraries
 $(LIB)/ext.so: ext.bc
@@ -97,16 +97,16 @@ ht.ll: $(INC) ht.l
 
 # Tools
 $(BIN)/balance: balance.c
-	$(CC) -O3 -w -o $(BIN)/balance balance.c
+	$(CC) -O2 -w -o $(BIN)/balance balance.c
 	$(STRIP) $(BIN)/balance
 
 # Gate
 $(BIN)/ssl: ssl.c
-	$(CC) -O3 -w -o $(BIN)/ssl ssl.c -lssl -lcrypto
+	$(CC) -O2 -w -o $(BIN)/ssl ssl.c -lssl -lcrypto
 	$(STRIP) $(BIN)/ssl
 
 $(BIN)/httpGate: httpGate.c
-	$(CC) -O3 -w -o $(BIN)/httpGate httpGate.c -lssl -lcrypto
+	$(CC) -O2 -w -o $(BIN)/httpGate httpGate.c -lssl -lcrypto
 	$(STRIP) $(BIN)/httpGate
 
 # Clean up

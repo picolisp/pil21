@@ -1,7 +1,7 @@
-# 25dec26 Software Lab. Alexander Burger
+# 26dec26 Software Lab. Alexander Burger
 
 (symbols '(llvm))
 
 (local) *Version
 
-(pico~de *Version 26 12 25)
+(pico~de *Version 26 12 26)
